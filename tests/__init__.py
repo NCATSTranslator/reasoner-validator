@@ -5,7 +5,7 @@ from copy import deepcopy
 from bmt import Toolkit
 
 from reasoner_validator.trapi import (
-    TRAPI_2_0_0_BETA2,
+    TRAPI_2_0_0_BETA3,
     LATEST_TRAPI_RELEASE,
     LATEST_TRAPI_MAJOR_MINOR_RELEASE,
     LATEST_TRAPI_MAJOR_MINOR_PATCH_RELEASE
@@ -18,7 +18,7 @@ LOCAL_SCHEMA_VERSION = "v1.5.0"
 LOCAL_TRAPI_150_SCHEMA_FILEPATH = f"{TESTS_DIRECTORY}{sep}test_data{sep}trapi_schema_v1.5.0.yaml"
 BROKEN_SCHEMA_FILEPATH = f"broken-{LOCAL_SCHEMA_VERSION}.yaml"
 
-TRAPI_2_0_TEST_VERSIONS: list = ["2.0", TRAPI_2_0_0_BETA2]
+TRAPI_2_0_TEST_VERSIONS: list = ["2.0", TRAPI_2_0_0_BETA3]
 
 LATEST_TEST_RELEASES: list = [
     "2",

@@ -26,6 +26,17 @@ logger = logging.getLogger(__name__)
 logger.setLevel("DEBUG")
 
 
+def _trapi_response(response: Dict) -> Dict:
+    """
+    Wrap a test TRAPI Response fixture with the 'schema_version'
+    property which is mandatory as of TRAPI release 2.0.0-beta3.
+
+    :param response: Dict, TRAPI Response fixture (typically with a 'message')
+    :return: Dict, copy of the Response fixture with 'schema_version' set to the latest TRAPI release
+    """
+    return {"schema_version": LATEST_TRAPI_RELEASE, **response}
+
+
 @pytest.mark.parametrize(
     "identifier,find_aliases,code",
     [
@@ -525,6 +536,7 @@ PROTEIN_CURIE = "NCBIRefSeq:NP_000544.2"
 TRANSCRIPT_CURIE = "NCBIRefSeq:XM_011544639.4"
 
 _TEST_NONCANONICAL_PREDICATE = {
+    "schema_version": LATEST_TRAPI_RELEASE,
     "biolink_version": LATEST_BIOLINK_MODEL_VERSION,
     "message": {
         "query_graph": {
@@ -579,9 +591,9 @@ _TEST_NONCANONICAL_PREDICATE = {
     "response,trapi_version,biolink_version,target_provenance,strict_validation,code",
     [
         (   # Query 0 - Completely empty Response.Message
-            {
+            _trapi_response({
                 "message": { }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -590,12 +602,12 @@ _TEST_NONCANONICAL_PREDICATE = {
             "error.trapi.response.message.empty"
         ),
         (   # Query 1 - Response.Message also devoid of content, missing QGraph trapped first....
-            {
+            _trapi_response({
                 "message": {
                     "knowledge_graph": None,
                     "results": None
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -604,13 +616,13 @@ _TEST_NONCANONICAL_PREDICATE = {
             "error.trapi.response.message.query_graph.missing"
         ),
         (   # Query 2 - Response.Message also devoid of content, null QGraph trapped first....
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": None,
                     "knowledge_graph": None,
                     "results": None
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -621,13 +633,13 @@ _TEST_NONCANONICAL_PREDICATE = {
         (
             # Query 3 - Partly empty Response.Message with a modest but
             #           workable query graph? Missing KG trapped next?
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     # "knowledge_graph": None,
                     "results": None
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -638,13 +650,13 @@ _TEST_NONCANONICAL_PREDICATE = {
         (
             # Query 4 - Partly empty Response.Message with a modest
             #           but workable query graph? Empty KG trapped next?
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": None,
                     "results": None
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -655,13 +667,13 @@ _TEST_NONCANONICAL_PREDICATE = {
         (
             # Query 5 - Partly empty Response.Message with a modest but workable
             #           query and knowledge graphs? Missing Results detected next?
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
                     # "results": None
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -672,13 +684,13 @@ _TEST_NONCANONICAL_PREDICATE = {
         (
             # Query 6 - Partly empty Response.Message with a modest but workable query and
             #           knowledge graphs? Null valued Results detected next - just issue a warning?
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
                     "results": None
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -689,13 +701,13 @@ _TEST_NONCANONICAL_PREDICATE = {
         (
             # Query 7 - Partly empty Response.Message with a modest but workable
             #           query and knowledge graphs? Non-array Results detected next?
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
                     "results": {"invalid results"}
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -706,13 +718,13 @@ _TEST_NONCANONICAL_PREDICATE = {
         (
             # Query 8 - Partly empty Response.Message with a modest but workable query and
             #           knowledge graphs? Empty Results detected next - just issue a warning?
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
                     "results": []
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -722,13 +734,13 @@ _TEST_NONCANONICAL_PREDICATE = {
         ),
         (
             # Query 9 - Full Message, without "sources" and "strict_validation": False - should pass?
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
                     "results": _TEST_RESULTS_1
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -737,13 +749,13 @@ _TEST_NONCANONICAL_PREDICATE = {
         ),
         (
             # Query 10 - Full Message, with strict validation - still passes
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
                     "results": _TEST_RESULTS_1
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -752,13 +764,13 @@ _TEST_NONCANONICAL_PREDICATE = {
         ),
         (
             # Query 11 - Full Message, with "strict validation" and non-null sources" that match
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
                     "results": _TEST_RESULTS_1
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             {
@@ -772,13 +784,13 @@ _TEST_NONCANONICAL_PREDICATE = {
         (
             # Query 12 - Full Message, with strict validation
             #            and a non-null target_kp_source_type that doesn't match
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
                     "results": _TEST_RESULTS_1
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             {
@@ -791,13 +803,13 @@ _TEST_NONCANONICAL_PREDICATE = {
         ),
         (
             # Query 13 - Full Message, with strict validation and a non-null target_ara_source that doesn't match
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
                     "results": _TEST_RESULTS_1
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             {
@@ -810,13 +822,13 @@ _TEST_NONCANONICAL_PREDICATE = {
         ),
         (
             # Query 14 - Full Message, with "strict validation" and a non-null "sources" data that matches
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
                     "results": _TEST_RESULTS_1
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             {
@@ -829,13 +841,13 @@ _TEST_NONCANONICAL_PREDICATE = {
         ),
         (
             # Query 15 - Full Message, with "strict validation" and a non-null "sources" KP that matches
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
                     "results": _TEST_RESULTS_1
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             {
@@ -849,13 +861,13 @@ _TEST_NONCANONICAL_PREDICATE = {
         (
             # Query 16 - Full Message, with strict validation and a non-null target_kp_source_id/_type,
             #             which triggers a missing primary provenance validation
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_WITH_EDGE_SOURCES_MISSING_PRIMARY,
                     "results": _TEST_RESULTS_1
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             {
@@ -869,13 +881,13 @@ _TEST_NONCANONICAL_PREDICATE = {
         (
             # Query 17 - Full Message, with strict validation and a non-null target_kp_source_id/_type,
             #             which triggers a multiple "primary knowledge sources" validation error
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_MULTIPLE_PRIMARY_SOURCE,
                     "results": _TEST_RESULTS_1
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             {
@@ -892,13 +904,13 @@ _TEST_NONCANONICAL_PREDICATE = {
             #            the list of categories for knowledge graphs
             #            must have at least one concrete category,
             #            hence, a validation error is now reported:
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_2,
                     "knowledge_graph": _TEST_KG_3,
                     "results": _TEST_RESULTS_2
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -907,13 +919,13 @@ _TEST_NONCANONICAL_PREDICATE = {
         ),
         (
             # Query 19 - Full Message, WITH strict validation - abstract predicate?
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_2,
                     "knowledge_graph": _TEST_KG_3,
                     "results": _TEST_RESULTS_2
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -923,14 +935,14 @@ _TEST_NONCANONICAL_PREDICATE = {
         (
             # Query 20 - Valid full Message, under strict validation.
             #            Message is valid, but the "workflow" field is not an array?
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
                     "results": _TEST_RESULTS_1
                 },
                 "workflow": "workflows-not-an-array"
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -942,14 +954,14 @@ _TEST_NONCANONICAL_PREDICATE = {
             # Query 21 - Valid full Message, under strict validation.
             #            Message is valid, the "workflow" field is an array,
             #            but the single list entry is an invalid workflow spec?
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
                     "results": _TEST_RESULTS_1
                 },
                 "workflow": ["not-a-valid-workflow-spec"]
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -963,14 +975,14 @@ _TEST_NONCANONICAL_PREDICATE = {
             #            Message is valid, the "workflow" field is an array,
             #            but the single list entry is in the workflow schema
             #            and has at least the one required field "id"
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
                     "results": _TEST_RESULTS_1
                 },
                 "workflow": [{"id": "annotate"}]
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -981,7 +993,7 @@ _TEST_NONCANONICAL_PREDICATE = {
             # Query 23 - Valid full Message, under strict validation. Message is valid, the "workflow" field is array,
             #            but the single list entry is an elaborated "real world" workflow spec,
             #            but one entry overlay_compute_ngd is incomplete - doesn't fully validate!
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
@@ -1012,7 +1024,7 @@ _TEST_NONCANONICAL_PREDICATE = {
                       "id": "complete_results"
                     }
                 ]
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -1024,7 +1036,7 @@ _TEST_NONCANONICAL_PREDICATE = {
         (
             # Query 24 - Valid full Message, under strict validation. Message is valid, the "workflow" field is array,
             #            but the single list entry is an elaborated "real world" workflow spec
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
@@ -1056,7 +1068,7 @@ _TEST_NONCANONICAL_PREDICATE = {
                       "id": "complete_results"
                     }
                 ]
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -1067,7 +1079,7 @@ _TEST_NONCANONICAL_PREDICATE = {
             # Query 25 - Valid full Message, under strict validation. Message is valid,
             #            the "workflow" field is an array, but runner_parameters is None.
             #            This is technically invalid, but we have a code patch which should filter it out (for now)
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
@@ -1080,7 +1092,7 @@ _TEST_NONCANONICAL_PREDICATE = {
                         "parameters": None
                     }
                 ]
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -1146,13 +1158,13 @@ def test_compliance_in_isolation(
         }
     )
     validator.check_compliance_of_trapi_response(
-        response={
+        response=_trapi_response({
             "message": {
                 "query_graph": _TEST_QG_1,
                 "knowledge_graph": _TEST_KG_MULTIPLE_PRIMARY_SOURCE,
                 "results": _TEST_RESULTS_1
             }
-        }
+        })
     )
     check_messages(
         validator,
@@ -1161,13 +1173,29 @@ def test_compliance_in_isolation(
     )
 
 
+def test_missing_schema_version_is_critical():
+    # As of TRAPI 2.0.0-beta3, 'schema_version' is a required
+    # property of a Response, so its absence fails schema validation
+    validator: TRAPIResponseValidator = TRAPIResponseValidator(trapi_version=LATEST_TRAPI_RELEASE)
+    validator.check_compliance_of_trapi_response(
+        response={
+            "message": {
+                "query_graph": _TEST_QG_1,
+                "knowledge_graph": _TEST_KG_1,
+                "results": _TEST_RESULTS_1
+            }
+        }
+    )
+    check_messages(validator, "critical.trapi.validation")
+
+
 @pytest.mark.parametrize(
     "response,trapi_version,biolink_version,sources,strict_validation,code",
     [
         (   # Query 0 - Completely empty Response.Message; allowed because no message fields are 'required: true'?
-            {
+            _trapi_response({
                 "message": {}
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -1175,12 +1203,12 @@ def test_compliance_in_isolation(
             ""
         ),
         (   # Query 1 - Response.Message also devoid of content, missing QGraph trapped first....
-            {
+            _trapi_response({
                 "message": {
                     "knowledge_graph": None,
                     "results": None
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -1188,13 +1216,13 @@ def test_compliance_in_isolation(
             ""
         ),
         (   # Query 2 - Response.Message also devoid of content, null QGraph trapped first....
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": None,
                     "knowledge_graph": None,
                     "results": None
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -1204,13 +1232,13 @@ def test_compliance_in_isolation(
         (
             # Query 3 - Partly empty Response.Message with a modest but
             #           workable query graph? Missing KG trapped next?
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     # "knowledge_graph": None,
                     "results": None
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -1220,13 +1248,13 @@ def test_compliance_in_isolation(
         (
             # Query 4 - Partly empty Response.Message with a modest
             #           but workable query graph? Empty KG trapped next?
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": None,
                     "results": None
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -1236,13 +1264,13 @@ def test_compliance_in_isolation(
         (
             # Query 5 - Partly empty Response.Message with a modest but workable
             #           query and knowledge graphs? Missing Results detected next?
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
                     # "results": None
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,
@@ -1252,13 +1280,13 @@ def test_compliance_in_isolation(
         (
             # Query 6 - Partly empty Response.Message with a modest but workable query and
             #           knowledge graphs? Null valued Results detected next - just issue a warning?
-            {
+            _trapi_response({
                 "message": {
                     "query_graph": _TEST_QG_1,
                     "knowledge_graph": _TEST_KG_1,
                     "results": None
                 }
-            },
+            }),
             LATEST_TRAPI_RELEASE,
             None,
             None,

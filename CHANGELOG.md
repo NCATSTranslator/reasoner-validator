@@ -2,6 +2,11 @@
 
 The Reasoner Validator package is evolving along with progress in TRAPI and Biolink Model standards within the NCATS Biomedical Knowledge Translator.
 
+# 7.1.4
+- support for TRAPI 2.0.0-beta3, in which **`Response.schema_version`** is now a required property: a Response missing its `schema_version` now fails TRAPI schema validation (reported as `critical.trapi.validation`)
+- removed the now redundant `warning.trapi.response.schema_version.missing` validation code
+- unit test TRAPI Response fixtures updated to include a `schema_version`
+
 # 7.1.3
 - fixed the loss of further 'resource_id' and 'upstream_resource_ids' validation in cases where infores identifiers are not registered in the information registry
 

@@ -117,11 +117,12 @@ class TRAPIResponseValidator(BiolinkValidator):
             # nothing more to validate?
             return
 
-        # Note the 'trapi_version' and 'biolink_version' recorded
-        # in the 'response_json' (if the tags are provided; issue warning otherwise)
-        if 'schema_version' not in response:
-            self.report(code="warning.trapi.response.schema_version.missing")
-        else:
+        # Note the 'trapi_version' and 'biolink_version' recorded in the 'response_json'
+        # (if the tags are provided). As of TRAPI 2.0.0-beta3, 'schema_version' is a
+        # required Response property, so its absence is reported by TRAPI schema
+        # validation below (as 'critical.trapi.validation'); a missing
+        # 'biolink_version' is still optional, thus only merits a warning.
+        if 'schema_version' in response:
             reported_trapi_version = response["schema_version"]
             logger.debug(
                 f"TRAPI Response reported schema version is: '{reported_trapi_version}'"
